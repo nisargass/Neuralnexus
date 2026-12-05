@@ -17,8 +17,7 @@ type CitizenMode = 'login' | 'register';
 type AuthorityMode = 'login' | 'setup';
 
 export function LoginPage() {
-  const { login, register, demoLogin, hasAdminAccount, passcodeConfigured, demoLoginEnabled } =
-    useAuth();
+  const { login, register, demoLogin, demoLoginEnabled } = useAuth();
 
   const [portalTab, setPortalTab] = useState<LoginPortalTab>('citizen');
   const [citizenMode, setCitizenMode] = useState<CitizenMode>('login');
@@ -32,7 +31,6 @@ export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [phone, setPhone] = useState('');
   const [locality, setLocality] = useState('');
-  const [adminPasscode, setAdminPasscode] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
   const [demoLoading, setDemoLoading] = useState<'citizen' | 'admin' | null>(null);
@@ -78,7 +76,6 @@ export function LoginPage() {
             phone: phone.trim(),
             locality: locality.trim(),
             role: 'admin',
-            adminPasscode: adminPasscode.trim() || undefined,
           });
         }
       }
@@ -101,7 +98,7 @@ export function LoginPage() {
     }
   };
 
-  const canRegisterAuthority = !hasAdminAccount || passcodeConfigured;
+  const canRegisterAuthority = true;
 
   return (
     <div className="min-h-screen bg-[#F4F7F4] text-[#111C15] grid grid-cols-1 lg:grid-cols-12">
@@ -349,9 +346,7 @@ export function LoginPage() {
                     <span className="text-xs font-semibold text-[#2F4136]">
                       {authorityMode === 'login'
                         ? 'Municipal Environmental Authority Sign In'
-                        : !hasAdminAccount
-                        ? 'Initial Authority Account Setup'
-                        : 'Register Authority Account (Passcode)'}
+                        : 'New Authority Registration'}
                     </span>
                     {canRegisterAuthority && (
                       <button
@@ -363,10 +358,8 @@ export function LoginPage() {
                         className="text-xs font-semibold text-[#156C3B] hover:underline cursor-pointer"
                       >
                         {authorityMode === 'login'
-                          ? !hasAdminAccount
-                            ? 'First-Time Authority Setup'
-                            : 'Register with Passcode'
-                          : 'Back to Authority Sign In'}
+                          ? 'Create Authority Account'
+                          : 'Already registered? Sign In'}
                       </button>
                     )}
                   </div>
@@ -426,10 +419,10 @@ export function LoginPage() {
                       <input
                         type={showPassword ? 'text' : 'password'}
                         required
-                        minLength={8}
+                        minLength={6}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        placeholder="Minimum 8 characters"
+                        placeholder="Minimum 6 characters"
                         className="w-full rounded-lg border border-[#CBD6CD] pl-3 pr-10 py-2 text-sm text-[#111C15] focus:border-[#156C3B] focus:outline-none"
                       />
                       <button
@@ -480,25 +473,6 @@ export function LoginPage() {
                       </div>
                     </div>
                   )}
-
-                  {portalTab === 'authority' &&
-                    authorityMode === 'setup' &&
-                    hasAdminAccount &&
-                    passcodeConfigured && (
-                      <div>
-                        <label className="block text-xs font-semibold text-[#2F4136] mb-1">
-                          Authority Bootstrap Passcode
-                        </label>
-                        <input
-                          type="password"
-                          required
-                          value={adminPasscode}
-                          onChange={(e) => setAdminPasscode(e.target.value)}
-                          placeholder="Enter configured authority passcode"
-                          className="w-full rounded-lg border border-[#CBD6CD] px-3 py-2 text-sm text-[#111C15] focus:border-[#156C3B] focus:outline-none"
-                        />
-                      </div>
-                    )}
 
                   <button
                     type="submit"

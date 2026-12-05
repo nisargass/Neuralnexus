@@ -66,18 +66,6 @@ export async function register(req: Request, res: Response): Promise<void> {
 
     let resolvedRole: 'citizen' | 'admin' = 'citizen';
     if (role === 'admin') {
-      const hasAdmin = await store.hasAnyAdmin();
-      const envPasscode = (process.env.ADMIN_BOOTSTRAP_PASSCODE || '').trim();
-      const passcodeMatches =
-        Boolean(envPasscode) && typeof adminPasscode === 'string' && adminPasscode === envPasscode;
-
-      if (hasAdmin && !passcodeMatches) {
-        res.status(403).json({
-          error:
-            'Authority registration requires a valid authority passcode. Citizens can register directly without a passcode.',
-        });
-        return;
-      }
       resolvedRole = 'admin';
     }
 
@@ -103,6 +91,26 @@ export async function register(req: Request, res: Response): Promise<void> {
           : 'Your Authority account is active. Monitor live GIS incidents, verify citizen reports, manage volunteers and relief requests, and broadcast alerts.',
       type: resolvedRole === 'citizen' ? 'AUTHORITY_UPDATE' : 'NEW_CITIZEN_REPORT',
     });
+
+    if (resolvedRole === 'admin') {
+      const recentIncidents = (await store.listIncidents()).slice(0, 3);
+      if (recentIncidents.length > 0) {
+        await store.createNotificationsBulk(
+          recentIncidents.map((inc) => ({
+            userId: user.id,
+            title:
+              inc.severity === 'CRITICAL'
+                ? `Critical Incident Alert — ${inc.trackingId}`
+                : `Citizen Report Active — ${inc.trackingId}`,
+            message: `${inc.title} in ${inc.locality} (${inc.reportCount} report${inc.reportCount === 1 ? '' : 's'}, status: ${inc.status}).`,
+            incidentId: inc.id,
+            type: inc.severity === 'CRITICAL' ? 'CRITICAL_INCIDENT_ALERT' : 'NEW_CITIZEN_REPORT',
+            severity: inc.severity,
+            locality: inc.locality,
+          }))
+        );
+      }
+    }
 
     const token = signToken({ id: user.id, role: user.role, email: user.email });
     res.status(201).json({
