@@ -57,7 +57,7 @@ export function LoginPage() {
           await login(email.trim(), password, 'citizen');
         } else {
           await register({
-            name: name.trim(),
+            name: name.trim() || email.trim().split('@')[0] || 'Citizen',
             email: email.trim(),
             password,
             phone: phone.trim(),
@@ -70,7 +70,7 @@ export function LoginPage() {
           await login(email.trim(), password, 'admin');
         } else {
           await register({
-            name: name.trim(),
+            name: name.trim() || email.trim().split('@')[0] || 'Authority Officer',
             email: email.trim(),
             password,
             phone: phone.trim(),
@@ -320,46 +320,68 @@ export function LoginPage() {
                   </button>
                 </div>
 
-                {/* Inner Mode Toggle */}
+                {/* Inner Mode Switcher: Sign In vs Register */}
                 {portalTab === 'citizen' ? (
-                  <div className="mt-5 flex items-center justify-between border-b border-[#E7EDE8] pb-3">
-                    <span className="text-xs font-semibold text-[#2F4136]">
-                      {citizenMode === 'login'
-                        ? 'Citizen Account Sign In'
-                        : 'New Citizen Registration'}
-                    </span>
+                  <div className="mt-4 grid grid-cols-2 gap-2 border-b border-[#E7EDE8] pb-4">
                     <button
                       type="button"
                       onClick={() => {
-                        setCitizenMode((m) => (m === 'login' ? 'register' : 'login'));
+                        setCitizenMode('login');
                         resetMessages();
                       }}
-                      className="text-xs font-semibold text-[#156C3B] hover:underline cursor-pointer"
+                      className={`rounded-lg py-2 px-3 text-xs font-semibold border transition-colors cursor-pointer ${
+                        citizenMode === 'login'
+                          ? 'border-[#156C3B] bg-[#F0F9F3] text-[#156C3B]'
+                          : 'border-[#DCE4DD] bg-white text-[#4B5E52] hover:border-[#156C3B]'
+                      }`}
                     >
-                      {citizenMode === 'login'
-                        ? 'Create Citizen Account'
-                        : 'Already registered? Sign In'}
+                      Sign In
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCitizenMode('register');
+                        resetMessages();
+                      }}
+                      className={`rounded-lg py-2 px-3 text-xs font-semibold border transition-colors cursor-pointer ${
+                        citizenMode === 'register'
+                          ? 'border-[#156C3B] bg-[#F0F9F3] text-[#156C3B]'
+                          : 'border-[#DCE4DD] bg-white text-[#4B5E52] hover:border-[#156C3B]'
+                      }`}
+                    >
+                      Register New Citizen
                     </button>
                   </div>
                 ) : (
-                  <div className="mt-5 flex items-center justify-between border-b border-[#E7EDE8] pb-3">
-                    <span className="text-xs font-semibold text-[#2F4136]">
-                      {authorityMode === 'login'
-                        ? 'Municipal Environmental Authority Sign In'
-                        : 'New Authority Registration'}
-                    </span>
+                  <div className="mt-4 grid grid-cols-2 gap-2 border-b border-[#E7EDE8] pb-4">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAuthorityMode('login');
+                        resetMessages();
+                      }}
+                      className={`rounded-lg py-2 px-3 text-xs font-semibold border transition-colors cursor-pointer ${
+                        authorityMode === 'login'
+                          ? 'border-[#0D2818] bg-[#EEF3EF] text-[#0D2818]'
+                          : 'border-[#DCE4DD] bg-white text-[#4B5E52] hover:border-[#0D2818]'
+                      }`}
+                    >
+                      Authority Sign In
+                    </button>
                     {canRegisterAuthority && (
                       <button
                         type="button"
                         onClick={() => {
-                          setAuthorityMode((m) => (m === 'login' ? 'setup' : 'login'));
+                          setAuthorityMode('setup');
                           resetMessages();
                         }}
-                        className="text-xs font-semibold text-[#156C3B] hover:underline cursor-pointer"
+                        className={`rounded-lg py-2 px-3 text-xs font-semibold border transition-colors cursor-pointer ${
+                          authorityMode === 'setup'
+                            ? 'border-[#0D2818] bg-[#EEF3EF] text-[#0D2818]'
+                            : 'border-[#DCE4DD] bg-white text-[#4B5E52] hover:border-[#0D2818]'
+                        }`}
                       >
-                        {authorityMode === 'login'
-                          ? 'Create Authority Account'
-                          : 'Already registered? Sign In'}
+                        Register New Authority
                       </button>
                     )}
                   </div>
@@ -376,11 +398,10 @@ export function LoginPage() {
                     (portalTab === 'authority' && authorityMode === 'setup')) && (
                     <div>
                       <label className="block text-xs font-semibold text-[#2F4136] mb-1">
-                        Full Name
+                        Full Name <span className="font-normal text-[#5E7266]">(optional)</span>
                       </label>
                       <input
                         type="text"
-                        required
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder={
@@ -419,10 +440,10 @@ export function LoginPage() {
                       <input
                         type={showPassword ? 'text' : 'password'}
                         required
-                        minLength={6}
+                        minLength={1}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        placeholder="Minimum 6 characters"
+                        placeholder="Enter any password"
                         className="w-full rounded-lg border border-[#CBD6CD] pl-3 pr-10 py-2 text-sm text-[#111C15] focus:border-[#156C3B] focus:outline-none"
                       />
                       <button

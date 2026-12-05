@@ -44,20 +44,19 @@ export async function register(req: Request, res: Response): Promise<void> {
       adminPasscode = '',
     } = req.body || {};
 
-    if (!isNonEmptyString(name, 120)) {
-      res.status(400).json({ error: 'Full name is required.' });
-      return;
-    }
     if (!isNonEmptyString(email, 160) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       res.status(400).json({ error: 'A valid email address is required.' });
       return;
     }
-    if (typeof password !== 'string' || password.length < 6 || password.length > 128) {
-      res.status(400).json({ error: 'Password must be between 6 and 128 characters.' });
+    if (typeof password !== 'string' || password.length < 1 || password.length > 128) {
+      res.status(400).json({ error: 'Password must be between 1 and 128 characters.' });
       return;
     }
 
     const cleanEmail = email.trim().toLowerCase();
+    const resolvedName = isNonEmptyString(name, 120)
+      ? name.trim()
+      : cleanEmail.split('@')[0] || (role === 'admin' ? 'Authority Officer' : 'Citizen');
     const existing = await store.findUserByEmail(cleanEmail);
     if (existing) {
       res.status(409).json({ error: 'An account with this email already exists.' });
@@ -71,7 +70,7 @@ export async function register(req: Request, res: Response): Promise<void> {
 
     const passwordHash = await hashPassword(password);
     const user = await store.createUser({
-      name: name.trim(),
+      name: resolvedName,
       email: cleanEmail,
       passwordHash,
       role: resolvedRole,
