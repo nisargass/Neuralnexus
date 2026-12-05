@@ -1,0 +1,6 @@
+{
+  "name": "EcoTrack AI",
+  "description": "Full-stack environmental incident intelligence, citizen reporting, volunteering, and municipal resolution platform.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
