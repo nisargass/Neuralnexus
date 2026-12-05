@@ -21,7 +21,7 @@ services:
       - key: ENABLE_DEMO_LOGIN
         value: "true"
       - key: SEED_DEMO_DATA
-        value: "false"
+        value: "true"
       - key: DUPLICATE_RADIUS_METERS
         value: "100"
       - key: DUPLICATE_SIMILARITY_THRESHOLD

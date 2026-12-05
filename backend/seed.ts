@@ -373,6 +373,59 @@ export async function seedDemoDataIfEmpty(): Promise<{ seeded: boolean; count: n
     }
   }
 
+  // Seed baseline city-wide emergency broadcast, volunteer, and relief entries (owned by demo accounts,
+  // never newly registered users so personal My Reports / My History stay private to each user)
+  const seededIncidents = await store.listIncidents();
+  const firstSeeded = seededIncidents[0];
+  const secondSeeded = seededIncidents[1] || firstSeeded;
+
+  const existingBroadcasts = await store.listEmergencyBroadcasts();
+  if (existingBroadcasts.length === 0) {
+    await store.createEmergencyBroadcast({
+      title: 'Air Quality & Runoff Advisory — Bellandur & Peenya Sectors',
+      message:
+        'Residents near Bellandur South Culvert and Peenya 2nd Stage are advised to avoid direct contact with storm runoff and limit outdoor exposure near active smoke plumes while field teams complete containment.',
+      severity: 'HIGH',
+      locality: 'Bellandur & Peenya',
+      publishedBy: citizen1.id,
+      publishedByName: 'Municipal Environmental Control Desk',
+      notifiedCount: 1,
+    });
+  }
+
+  if (firstSeeded) {
+    const existingVolunteers = await store.listAllVolunteers();
+    if (existingVolunteers.length === 0) {
+      await store.createVolunteer({
+        userId: citizen1.id,
+        incidentId: firstSeeded.id,
+        name: citizen1.name,
+        contactDetails: citizen1.phone,
+        message: 'Available with protective gloves and shoreline waste collection sacks.',
+        skills: 'Lake Shoreline Cleanup & Waste Sorting',
+        availability: 'Weekends 7 AM - 12 PM',
+        status: 'APPROVED',
+        adminRemarks: 'Assigned to Bellandur South Culvert restoration crew.',
+      });
+    }
+  }
+
+  if (secondSeeded) {
+    const existingRelief = await store.listAllReliefRequests();
+    if (existingRelief.length === 0) {
+      await store.createReliefRequest({
+        userId: citizen2.id,
+        incidentId: secondSeeded.id,
+        requesterName: citizen2.name,
+        description:
+          'Requesting N95 particulate masks and mobile air quality monitoring for elderly residents adjacent to Peenya 2nd Stage.',
+        contactDetails: citizen2.phone,
+        status: 'IN_REVIEW',
+        adminRemarks: 'Forwarded to Peenya Environmental Field Desk for distribution.',
+      });
+    }
+  }
+
   return { seeded: true, count: demoSpecs.length };
 }
 
